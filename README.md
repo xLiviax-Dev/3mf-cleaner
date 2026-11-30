@@ -45,6 +45,12 @@ For every 3MF (or a ZIP that contains one, e.g. renamed by WhatsApp):
 It **skips** files that are already clean, files that contain G-code, and (with `--skip-own`) files saved by
 Anycubic Slicer Next. Files with several plates get a hint: objects may lie outside the bed – press `A` in the slicer.
 
+## Support
+
+If this tool saved you some time or you enjoy using it, consider buying me a coffee!
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/DEIN_NAME)
+
 ## Usage
 
 Requires Python 3.9+. The command line needs no extra packages; the window needs:
@@ -154,3 +160,9 @@ eine Gatekeeper-Warnung (macOS) zeigen – „Trotzdem ausführen/öffnen" wähl
 des Protokolls daher prüfen.
 Das Programm arbeitet standardmäßig vollständig offline; die einzige optionale Verbindung ist die
 Update-Prüfung, die man unter Einstellungen → Programm einschalten (oder im Info-Fenster starten) kann.
+
+## Unterstützung
+
+Wenn dir dieses Tool Zeit gespart hat oder gefällt, freue ich mich über einen kleinen Kaffee!
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/DEIN_NAME)
