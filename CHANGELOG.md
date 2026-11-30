@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 – 2026-11-30
+
+- Main window: the icons (drop arrow, info, settings, theme, remove, status dot) are now drawn as images instead of special characters. This fixes the "?" box ("tofu") that appeared in the drop zone and makes the icons look identical on Windows, macOS and Linux.
+
+## 0.1.3 – 2026-11-30 (Deutsch)
+
+- Hauptfenster: Die Symbole (Ablage-Pfeil, Info, Einstellungen, Design, Entfernen, Status-Punkt) werden jetzt als Bilder gezeichnet statt als Sonderzeichen. Das behebt das „?"-Kästchen („Tofu") in der Ablage und lässt die Symbole auf Windows, macOS und Linux gleich aussehen.
+
 ## 0.1.2 – 2026-11-30
 
 - Main window: the tooltip with the full file name is much larger (font size 9 → 16, more padding) and wraps so very long names stay readable.

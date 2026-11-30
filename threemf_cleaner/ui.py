@@ -13,7 +13,7 @@ from typing import Callable, List
 import customtkinter as ctk
 
 from . import APP_NAME, AUTHOR, LICENSE_NAME, PROJECT_URL, __version__
-from . import autostart, config, i18n, journal, paths, shellmenu
+from . import autostart, config, i18n, journal, paths, shellmenu, symbols
 from . import theme as T
 
 try:  # optional: Dateien ins Fenster ziehen
@@ -242,13 +242,15 @@ class MainWindow(_Base):
         label(bar, APP_NAME, 15, True).pack(side="left", padx=(10, 6))
         label(bar, f"v{__version__}", 12, muted=True).pack(side="left")
 
-        def icon_btn(text, cmd):
-            return ctk.CTkButton(bar, text=text, width=36, height=36, corner_radius=10, fg_color="transparent",
-                                 hover_color=T.BTN, text_color=T.MUT, font=T.font(18), command=cmd)
+        def icon_btn(img, cmd):
+            return ctk.CTkButton(bar, text="", image=img, width=36, height=36, corner_radius=10,
+                                 fg_color="transparent", hover_color=T.BTN, command=cmd)
 
-        icon_btn("ⓘ", self.app.open_info).pack(side="right")
-        icon_btn("⚙", self.app.open_settings).pack(side="right")
-        self.theme_btn = icon_btn("☀", self.app.toggle_theme)
+        self._sun = symbols.image("sun", 20, T.MUT)
+        self._moon = symbols.image("moon", 20, T.MUT)
+        icon_btn(symbols.image("info", 20, T.MUT), self.app.open_info).pack(side="right")
+        icon_btn(symbols.image("gear", 20, T.MUT), self.app.open_settings).pack(side="right")
+        self.theme_btn = icon_btn(self._sun, self.app.toggle_theme)
         self.theme_btn.pack(side="right")
         separator(self).pack(fill="x")
 
@@ -280,7 +282,7 @@ class MainWindow(_Base):
         icon = ctk.CTkFrame(inner, width=64, height=64, corner_radius=20, fg_color=T.ACC_SOFT)
         icon.pack()
         icon.pack_propagate(False)
-        ctk.CTkLabel(icon, text="⤓", font=T.font(30, True), text_color=T.ACC_TXT).pack(expand=True)
+        ctk.CTkLabel(icon, text="", image=symbols.image("drop", 32, T.ACC_TXT)).pack(expand=True)
         dnd = getattr(self, "dnd_ok", False)
         self.drop_title = label(inner, "", 21, True)
         self.drop_title.pack(pady=(14, 4))
@@ -309,7 +311,7 @@ class MainWindow(_Base):
         switch(top, self.watch_var, self.app.toggle_watch).pack(side="right")
         st = ctk.CTkFrame(watch, fg_color="transparent")
         st.pack(fill="x", padx=16, pady=(8, 4))
-        self.status_dot = ctk.CTkLabel(st, text="●", font=T.font(12), text_color=T.MUT)
+        self.status_dot = ctk.CTkLabel(st, text="", image=symbols.image("dot", 12, T.MUT))
         self.status_dot.pack(side="left")
         self.status_txt = label(st, "", 13, color=T.MUT)
         self.status_txt.pack(side="left", padx=(6, 0))
@@ -420,7 +422,8 @@ class MainWindow(_Base):
         s = self.app.settings
         self.watch_var.set(s.watch_enabled)
         text, color = self.app.status()
-        self.status_dot.configure(text_color=color)
+        self._dot_img = symbols.image("dot", 12, color)
+        self.status_dot.configure(image=self._dot_img)
         self.status_txt.configure(text=text, text_color=color)
         folders = s.watch_folders
         lines: List[str] = [shorten(f, 34) for f in folders[:3]]
@@ -428,7 +431,7 @@ class MainWindow(_Base):
             lines.append(i18n.t("ui.main.folders.more", n=len(folders) - 3))
         self.folders_lbl.configure(text="\n".join(lines) if lines else i18n.t("ui.main.folders.none"))
         self.backup_lbl.configure(text=i18n.t("ui.main.backup", path=shorten(str(config.backup_dir_of(s)), 46)))
-        self.theme_btn.configure(text="☀" if ctk.get_appearance_mode() == "Dark" else "☾")
+        self.theme_btn.configure(image=self._sun if ctk.get_appearance_mode() == "Dark" else self._moon)
         for tip in self._tooltips:
             tip.destroy()
         self._tooltips.clear()
@@ -441,8 +444,8 @@ class MainWindow(_Base):
             status = item.get("status", "")
             row = ctk.CTkFrame(self.recent_box, fg_color="transparent")
             row.pack(fill="x", pady=3)
-            remove = ctk.CTkButton(row, text="✕", width=22, height=22, corner_radius=6, fg_color="transparent",
-                                   hover_color=T.BTN, text_color=T.MUT, font=T.font(12),
+            remove = ctk.CTkButton(row, text="", image=symbols.image("close", 13, T.MUT), width=22, height=22,
+                                   corner_radius=6, fg_color="transparent", hover_color=T.BTN,
                                    command=lambda it=item: self.app.remove_recent(it))
             remove.pack(side="right")
             self._tooltips.append(ToolTip(remove, i18n.t("ui.main.recent.remove")))
