@@ -11,7 +11,7 @@ available in German and English (see *Status*).
 
 ## Status
 
-Version 0.1.0 – **stages 1 to 5: command line, window, tray, folder watching, context menu, installer, and Linux/macOS support** (Windows, Linux and macOS; the core is platform independent).
+Version 0.1.1 – **stages 1 to 5: command line, window, tray, folder watching, context menu, installer, and Linux/macOS support** (Windows, Linux and macOS; the core is platform independent).
 The interface is available in German and English – switch it in the settings or let it follow the system display language; changes take effect immediately.
 
 | Stage | Content | State |
@@ -125,7 +125,7 @@ ohne Drucker-, Prozess- und Filamentprofile und ohne Filamentfarben aus der Date
 Die Vorschaubilder in `Metadata/` bleiben standardmäßig erhalten, damit die Datei im Ordner weiterhin
 ein Mini-Bild zeigt (abschaltbar).
 
-**Stand:** Version 0.1.0, Stufen 1 bis 5 (Kommandozeile, Fenster, Tray, Ordnerüberwachung, Autostart,
+**Stand:** Version 0.1.1, Stufen 1 bis 5 (Kommandozeile, Fenster, Tray, Ordnerüberwachung, Autostart,
 Rückgängig, Rechtsklick-Menü, Installer, portable Version und Unterstützung für Linux und macOS).
 Die Oberfläche gibt es auf Deutsch und Englisch – umschaltbar in den Einstellungen oder automatisch
 nach der Systemsprache.

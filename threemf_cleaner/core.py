@@ -62,6 +62,7 @@ class Result:
     size_before: int = 0
     size_after: int = 0
     notes: List[str] = field(default_factory=list)
+    journal_id: Optional[str] = None  # Kennung im Protokoll (für die Liste "Zuletzt bearbeitet")
 
 
 @dataclass

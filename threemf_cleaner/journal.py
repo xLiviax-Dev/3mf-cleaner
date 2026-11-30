@@ -6,7 +6,7 @@ import os
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from . import paths
 from .core import Result
@@ -61,11 +61,14 @@ def read_journal() -> List[dict]:
     return out
 
 
-def record(res: Result) -> None:
+def record(res: Result) -> Optional[str]:
+    """Schreibt ins Protokoll und in die Merkliste; gibt die Kennung des Eintrags zurück."""
     log(f"[{res.status}] {res.source} - {res.message}")
     if res.status == "cleaned":
+        eid = uuid.uuid4().hex
+        res.journal_id = eid
         append_journal({
-            "id": uuid.uuid4().hex,
+            "id": eid,
             "time": now_text(),
             "source": str(res.source),
             "output": str(res.output) if res.output else None,
@@ -73,3 +76,5 @@ def record(res: Result) -> None:
             "size_before": res.size_before,
             "size_after": res.size_after,
         })
+        return eid
+    return None

@@ -28,7 +28,7 @@ class App:
         i18n.set_language(self.settings.language)
         T.apply_theme(self.settings.theme)
         self.ui_q: "queue.Queue[Callable[[], None]]" = queue.Queue()
-        self.recent: "collections.deque[tuple]" = collections.deque(maxlen=6)
+        self.recent: "collections.deque[dict]" = collections.deque(maxlen=6)
         self._load_recent()
         self.watcher = Watcher(lambda: self.settings, self._on_watch_result)
         from .ui import MainWindow
@@ -123,7 +123,28 @@ class App:
 
     def _add_recent(self, res: Result) -> None:
         name = (res.output or res.source).name
-        self.recent.appendleft((name, res.status))
+        self.recent.appendleft({"id": res.journal_id, "name": name, "status": res.status})
+        self.refresh()
+
+    def remove_recent(self, item: dict) -> None:
+        """Einen Eintrag aus "Zuletzt bearbeitet" entfernen (bleibt dauerhaft ausgeblendet)."""
+        eid = item.get("id")
+        if eid and eid not in self.settings.recent_hidden:
+            self.settings.recent_hidden.append(eid)
+            del self.settings.recent_hidden[:-500]  # Liste nicht unbegrenzt wachsen lassen
+            self._save_settings()
+        try:
+            self.recent.remove(item)
+        except ValueError:
+            pass
+        self.refresh()
+
+    def clear_recent(self) -> None:
+        """Die ganze Liste "Zuletzt bearbeitet" leeren (bleibt dauerhaft leer)."""
+        self.settings.recent_cleared = journal.now_text()
+        self.settings.recent_hidden = []
+        self._save_settings()
+        self.recent.clear()
         self.refresh()
 
     def _notify(self, title: str, text: str) -> None:
@@ -306,9 +327,23 @@ class App:
         (messagebox.showinfo if ok else messagebox.showwarning)(APP_NAME, msg, parent=self.main)
 
     def _load_recent(self) -> None:
-        for e in journal.read_journal()[-6:]:
-            if e.get("source") and not e.get("undo_of"):
-                self.recent.appendleft((Path(e.get("output") or e["source"]).name, "cleaned"))
+        """Letzte Einträge aus dem Protokoll, ohne die ausgeblendeten (siehe Löschfunktion)."""
+        hidden = set(self.settings.recent_hidden)
+        cleared = self.settings.recent_cleared
+        picked = []
+        for e in reversed(journal.read_journal()):
+            if not e.get("source") or e.get("undo_of"):
+                continue
+            if cleared and str(e.get("time") or "") <= cleared:
+                continue
+            if e.get("id") in hidden:
+                continue
+            picked.append({"id": e.get("id"),
+                           "name": Path(e.get("output") or e["source"]).name,
+                           "status": "cleaned"})
+            if len(picked) >= (self.recent.maxlen or 6):
+                break
+        self.recent.extend(picked)
 
     # ------------------------------------------------------------ Tray
     def _build_tray(self) -> None:

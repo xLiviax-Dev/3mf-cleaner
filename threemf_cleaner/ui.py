@@ -5,6 +5,7 @@ import dataclasses
 import os
 import subprocess
 import sys
+import tkinter as tk
 import webbrowser
 from tkinter import filedialog, messagebox
 from typing import Callable, List
@@ -60,6 +61,67 @@ def _theme_code(label: str) -> str:
 # ---------------------------------------------------------------- Bausteine
 def shorten(text: str, n: int = 40) -> str:
     return text if len(text) <= n else "…" + text[-(n - 1):]
+
+
+class ToolTip:
+    """Zeigt nach kurzem Verweilen einen Hinweis über einem Widget (z. B. volle Dateinamen)."""
+
+    def __init__(self, widget, text: str, delay: int = 450) -> None:
+        self.widget = widget
+        self.text = text
+        self.delay = delay
+        self._after = None
+        self._tip = None
+        widget.bind("<Enter>", self._schedule, add="+")
+        widget.bind("<Leave>", self._hide, add="+")
+        widget.bind("<ButtonPress>", self._hide, add="+")
+
+    def _schedule(self, _event=None) -> None:
+        self._cancel()
+        try:
+            self._after = self.widget.after(self.delay, self._show)
+        except Exception:  # noqa: BLE001
+            self._after = None
+
+    def _show(self) -> None:
+        self._after = None
+        if self._tip is not None or not self.text:
+            return
+        try:
+            if not self.widget.winfo_exists():
+                return
+            x = self.widget.winfo_rootx() + 8
+            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
+        except Exception:  # noqa: BLE001
+            return
+        dark = ctk.get_appearance_mode() == "Dark"
+        self._tip = tk.Toplevel(self.widget)
+        self._tip.wm_overrideredirect(True)
+        self._tip.configure(bg=T.LINE[1] if dark else T.LINE[0])
+        self._tip.wm_geometry(f"+{x}+{y}")
+        tk.Label(self._tip, text=self.text, justify="left", padx=8, pady=3,
+                 bg=T.CARD[1] if dark else T.CARD[0], fg=T.FG[1] if dark else T.FG[0],
+                 font=(T.FAMILY or "Helvetica", 9)).pack(padx=1, pady=1)
+
+    def _hide(self, _event=None) -> None:
+        self._cancel()
+        if self._tip is not None:
+            try:
+                self._tip.destroy()
+            except Exception:  # noqa: BLE001
+                pass
+            self._tip = None
+
+    def destroy(self) -> None:
+        self._hide()
+
+    def _cancel(self) -> None:
+        if self._after is not None:
+            try:
+                self.widget.after_cancel(self._after)
+            except Exception:  # noqa: BLE001
+                pass
+            self._after = None
 
 
 def card(master, **kw) -> ctk.CTkFrame:
@@ -157,6 +219,7 @@ class MainWindow(_Base):
         self.configure(fg_color=T.BG)
         self.protocol("WM_DELETE_WINDOW", app.on_close)
         self.watch_var = ctk.BooleanVar(value=app.settings.watch_enabled)
+        self._tooltips: List[ToolTip] = []
         self._build()
         if getattr(self, "dnd_ok", False):
             try:
@@ -244,8 +307,15 @@ class MainWindow(_Base):
         self.folders_lbl.pack(fill="x", padx=16, pady=(0, 14))
         recent = card(right)
         recent.pack(fill="both", expand=True, pady=(16, 0))
-        self.recent_title = label(recent, i18n.t("ui.main.recent"), 14, True)
-        self.recent_title.pack(anchor="w", padx=16, pady=(14, 6))
+        head = ctk.CTkFrame(recent, fg_color="transparent")
+        head.pack(fill="x", padx=16, pady=(14, 6))
+        self.recent_title = label(head, i18n.t("ui.main.recent"), 14, True)
+        self.recent_title.pack(side="left")
+        self.recent_clear_btn = ctk.CTkButton(head, text=i18n.t("ui.main.recent.clear"), width=0, height=22,
+                                              corner_radius=8, font=T.font(11, True), fg_color="transparent",
+                                              hover_color=T.BTN, text_color=T.MUT,
+                                              command=self.app.clear_recent)
+        self.recent_clear_btn.pack(side="right")
         self.recent_box = ctk.CTkFrame(recent, fg_color="transparent")
         self.recent_box.pack(fill="both", expand=True, padx=16, pady=(0, 10))
 
@@ -279,6 +349,7 @@ class MainWindow(_Base):
         self.pick_folder_btn.configure(text=i18n.t("ui.main.pick_folder"))
         self.watch_title.configure(text=i18n.t("ui.main.watch"))
         self.recent_title.configure(text=i18n.t("ui.main.recent"))
+        self.recent_clear_btn.configure(text=i18n.t("ui.main.recent.clear"))
         self.refresh()
 
     # ---- Anzeige aktualisieren
@@ -295,18 +366,31 @@ class MainWindow(_Base):
         self.folders_lbl.configure(text="\n".join(lines) if lines else i18n.t("ui.main.folders.none"))
         self.backup_lbl.configure(text=i18n.t("ui.main.backup", path=shorten(str(config.backup_dir_of(s)), 46)))
         self.theme_btn.configure(text="☀" if ctk.get_appearance_mode() == "Dark" else "☾")
+        for tip in self._tooltips:
+            tip.destroy()
+        self._tooltips.clear()
         for w in self.recent_box.winfo_children():
             w.destroy()
         if not self.app.recent:
             label(self.recent_box, i18n.t("ui.main.recent.none"), 13, muted=True).pack(anchor="w", pady=4)
-        for name, status in list(self.app.recent):
+        for item in list(self.app.recent):
+            name = item.get("name", "")
+            status = item.get("status", "")
             row = ctk.CTkFrame(self.recent_box, fg_color="transparent")
             row.pack(fill="x", pady=3)
-            label(row, shorten(name, 22), 13).pack(side="left")
+            remove = ctk.CTkButton(row, text="✕", width=22, height=22, corner_radius=6, fg_color="transparent",
+                                   hover_color=T.BTN, text_color=T.MUT, font=T.font(12),
+                                   command=lambda it=item: self.app.remove_recent(it))
+            remove.pack(side="right")
+            self._tooltips.append(ToolTip(remove, i18n.t("ui.main.recent.remove")))
             txt, col = {"cleaned": (i18n.t("ui.main.recent.cleaned"), T.OK),
                         "skipped": (i18n.t("ui.main.recent.skipped"), T.MUT),
                         "error": (i18n.t("ui.main.recent.error"), T.ERR)}.get(status, (status, T.MUT))
-            label(row, txt, 12, color=col).pack(side="right")
+            label(row, txt, 12, color=col).pack(side="right", padx=(6, 0))
+            name_lbl = label(row, shorten(name, 22), 13, anchor="w")
+            name_lbl.pack(side="left", fill="x", expand=True)
+            if len(name) > 22:  # nur bei abgeschnittenem Namen den vollen Namen zeigen
+                self._tooltips.append(ToolTip(name_lbl, name))
 
 
 # ---------------------------------------------------------------- Einstellungen

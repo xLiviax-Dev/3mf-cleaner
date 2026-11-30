@@ -452,6 +452,8 @@ STRINGS: dict[str, dict[str, str]] = {
     "ui.main.watch": {"de": "Ordnerüberwachung", "en": "Folder watching"},
     "ui.main.recent": {"de": "Zuletzt bearbeitet", "en": "Recently processed"},
     "ui.main.recent.none": {"de": "Noch nichts bearbeitet", "en": "Nothing processed yet"},
+    "ui.main.recent.clear": {"de": "Liste leeren", "en": "Clear list"},
+    "ui.main.recent.remove": {"de": "Eintrag entfernen", "en": "Remove entry"},
     "ui.main.recent.cleaned": {"de": "Bereinigt", "en": "Cleaned"},
     "ui.main.recent.skipped": {"de": "Übersprungen", "en": "Skipped"},
     "ui.main.recent.error": {"de": "Fehler", "en": "Error"},

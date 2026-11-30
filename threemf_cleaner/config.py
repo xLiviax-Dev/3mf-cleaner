@@ -31,6 +31,8 @@ class Settings:
     slicer_path: str = ""  # für "bereinigen und im Slicer öffnen" (Explorer-Menü)
     language: str = "de"  # de | en | system
     theme: str = "dark"  # dark | light | system
+    recent_hidden: list = field(default_factory=list)  # Kennungen aus "Zuletzt bearbeitet" ausgeblendet
+    recent_cleared: str = ""  # Zeitstempel; aeltere Eintraege werden in der Liste ausgeblendet
 
 
 def config_path() -> Path:

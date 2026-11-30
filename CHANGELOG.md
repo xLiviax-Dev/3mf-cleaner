@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 – 2026-11-30
+
+- "Recently edited" list: hovering over a shortened file name shows the full name.
+- "Recently edited" list: remove single entries (×) or clear the whole list; both stay hidden after a restart without touching the journal/undo history.
+
+## 0.1.1 – 2026-11-30 (Deutsch)
+
+- Liste "Zuletzt bearbeitet": Beim Verweilen über einem gekürzten Dateinamen wird der vollständige Name angezeigt.
+- Liste "Zuletzt bearbeitet": Einzelne Einträge entfernen (×) oder die ganze Liste leeren; beides bleibt nach einem Neustart ausgeblendet, ohne das Protokoll/„Rückgängig" zu verändern.
+
 ## 0.1.0 – 2026-11-29
 
 First version.

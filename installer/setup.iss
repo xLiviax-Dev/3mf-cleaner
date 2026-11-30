@@ -1,9 +1,9 @@
-; Inno Setup 6 - wird von tools\build.py aufgerufen:  ISCC /DMyAppVersion=0.1.0 installer\setup.iss
+; Inno Setup 6 - wird von tools\build.py aufgerufen:  ISCC /DMyAppVersion=0.1.1 installer\setup.iss
 ; Installiert nur fuer den aktuellen Benutzer (keine Adminrechte noetig).
 ; Hinweis: Diese Datei bewusst nur mit ASCII-Zeichen schreiben (kein BOM noetig).
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+  #define MyAppVersion "0.1.1"
 #endif
 #define MyAppName "3MF Cleaner"
 #define MyAppExe "3MF Cleaner.exe"
