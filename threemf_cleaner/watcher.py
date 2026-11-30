@@ -5,6 +5,7 @@ Eine einzelne Arbeitsschlange verarbeitet die Dateien nacheinander. Eigene Schre
 """
 from __future__ import annotations
 
+import os
 import queue
 import threading
 import time
@@ -195,21 +196,36 @@ class Watcher:
             self._pending.add(key)
         self._q.put(p)
 
+    @staticmethod
+    def _key(p: Path) -> str:
+        """Schlüssel für die Ignorier-Liste: aufgelöster Pfad.
+
+        Die Ordnerüberwachung meldet Pfade je System unterschiedlich (macOS/FSEvents
+        liefert den echten Pfad, z. B. /private/var statt /var). Ohne Auflösung
+        würden sich eigene und gemeldete Pfade als Zeichenkette unterscheiden und
+        die eigene Änderung nicht wiedererkannt.
+        """
+        try:
+            return os.path.realpath(str(p))
+        except OSError:
+            return str(p)
+
     def _ignore_for(self, p: Path) -> None:
         with self._lock:
-            self._ignore[str(p)] = time.time() + IGNORE_SECONDS
+            self._ignore[self._key(p)] = time.time() + IGNORE_SECONDS
 
     def ignore(self, p: Path) -> None:
         """Eigene Änderungen (z. B. Rückgängig) für kurze Zeit nicht beachten."""
         self._ignore_for(p)
 
     def _ignored(self, p: Path) -> bool:
+        key = self._key(p)
         with self._lock:
-            exp = self._ignore.get(str(p))
+            exp = self._ignore.get(key)
             if exp is None:
                 return False
             if time.time() > exp:
-                del self._ignore[str(p)]
+                del self._ignore[key]
                 return False
             return True
 
