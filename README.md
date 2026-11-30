@@ -1,5 +1,11 @@
 # 3MF Cleaner
 
+
+<img width="657" height="439" alt="cleaner1" src="https://github.com/user-attachments/assets/b6386db4-4b59-46eb-8ccf-0f17cf22eb6e" />
+
+<img width="655" height="560" alt="cleaner2" src="https://github.com/user-attachments/assets/48ac4fac-efad-4e29-a773-accebac2f8c0" />
+
+
 **English** · [Deutsch](#deutsch)
 
 Removes slicer settings (`Metadata/`) from 3MF files so that your slicer loads **only the geometry** –
