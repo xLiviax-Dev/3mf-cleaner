@@ -49,7 +49,7 @@ Anycubic Slicer Next. Files with several plates get a hint: objects may lie outs
 
 If this tool saved you some time or you enjoy using it, consider buying me a coffee!
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/DEIN_NAME)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xliviax)
 
 ## Usage
 
