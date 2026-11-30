@@ -33,6 +33,8 @@ class Settings:
     theme: str = "dark"  # dark | light | system
     recent_hidden: list = field(default_factory=list)  # Kennungen aus "Zuletzt bearbeitet" ausgeblendet
     recent_cleared: str = ""  # Zeitstempel; aeltere Eintraege werden in der Liste ausgeblendet
+    layout_left_w: int = 0  # Breite der linken Kachel in px (0 = automatisch)
+    layout_right_top_h: int = 0  # Hoehe der oberen rechten Kachel in px (0 = automatisch)
 
 
 def config_path() -> Path:

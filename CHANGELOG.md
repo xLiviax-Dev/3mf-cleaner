@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 – 2026-11-30
+
+- Main window: the tooltip with the full file name is much larger (font size 9 → 16, more padding) and wraps so very long names stay readable.
+- Main window: the three tiles (drop zone, folder watching, "recently edited") can now be resized with draggable separators. The sizes are remembered and restored on the next start.
+
+## 0.1.2 – 2026-11-30 (Deutsch)
+
+- Hauptfenster: Der Hinweis (Tooltip) mit dem vollständigen Dateinamen ist deutlich größer (Schrift 9 → 16, mehr Innenabstand) und bricht um, damit auch sehr lange Namen lesbar bleiben.
+- Hauptfenster: Die drei Kacheln (Ablage, Ordnerüberwachung, „Zuletzt bearbeitet") lassen sich jetzt mit ziehbaren Trennern in der Größe verstellen. Die Größen werden gemerkt und beim nächsten Start wiederhergestellt.
+
 ## 0.1.1 – 2026-11-30
 
 - "Recently edited" list: hovering over a shortened file name shows the full name.

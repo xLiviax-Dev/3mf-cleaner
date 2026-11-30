@@ -99,9 +99,9 @@ class ToolTip:
         self._tip.wm_overrideredirect(True)
         self._tip.configure(bg=T.LINE[1] if dark else T.LINE[0])
         self._tip.wm_geometry(f"+{x}+{y}")
-        tk.Label(self._tip, text=self.text, justify="left", padx=8, pady=3,
+        tk.Label(self._tip, text=self.text, justify="left", padx=16, pady=10, wraplength=760,
                  bg=T.CARD[1] if dark else T.CARD[0], fg=T.FG[1] if dark else T.FG[0],
-                 font=(T.FAMILY or "Helvetica", 9)).pack(padx=1, pady=1)
+                 font=(T.FAMILY or "Helvetica", 16)).pack(padx=1, pady=1)
 
     def _hide(self, _event=None) -> None:
         self._cancel()
@@ -220,6 +220,7 @@ class MainWindow(_Base):
         self.protocol("WM_DELETE_WINDOW", app.on_close)
         self.watch_var = ctk.BooleanVar(value=app.settings.watch_enabled)
         self._tooltips: List[ToolTip] = []
+        self._panes: List[tk.PanedWindow] = []
         self._build()
         if getattr(self, "dnd_ok", False):
             try:
@@ -261,12 +262,19 @@ class MainWindow(_Base):
         self.undo_btn = button(foot, i18n.t("ui.main.undo"), self.app.undo_last, small=True)
         self.undo_btn.pack(side="right", padx=16)
 
+        bg = T.BG[1] if ctk.get_appearance_mode() == "Dark" else T.BG[0]
+        sc = self._scale()  # trenner-minsizes und -position rechnen in Bildschirmpixeln
         body = ctk.CTkFrame(self, fg_color="transparent")
         body.pack(fill="both", expand=True, padx=16, pady=16)
 
-        # Drop-Zone
-        drop = ctk.CTkFrame(body, fg_color=T.DROP, border_color=T.ACC_LINE, border_width=2, corner_radius=14)
-        drop.pack(side="left", fill="both", expand=True)
+        # Drei Kacheln mit ziehbaren Trentern (Groesse einstellbar, wird gespeichert)
+        self._outer = tk.PanedWindow(body, orient="horizontal", bg=bg, bd=0, sashwidth=8,
+                                     sashrelief="flat", opaqueresize=True)
+        self._panes.append(self._outer)
+        self._outer.pack(fill="both", expand=True)
+
+        # Kachel 1: Drop-Zone
+        drop = ctk.CTkFrame(self._outer, fg_color=T.DROP, border_color=T.ACC_LINE, border_width=2, corner_radius=14)
         inner = ctk.CTkFrame(drop, fg_color="transparent")
         inner.place(relx=0.5, rely=0.5, anchor="center")
         icon = ctk.CTkFrame(inner, width=64, height=64, corner_radius=20, fg_color=T.ACC_SOFT)
@@ -285,13 +293,15 @@ class MainWindow(_Base):
         self.pick_files_btn.pack(side="left", padx=5)
         self.pick_folder_btn = button(btns, i18n.t("ui.main.pick_folder"), self.pick_folder)
         self.pick_folder_btn.pack(side="left", padx=5)
+        self._outer.add(drop, stretch="always", minsize=int(260 * sc))
 
-        # rechte Spalte
-        right = ctk.CTkFrame(body, width=300, fg_color="transparent")
-        right.pack(side="left", fill="y", padx=(16, 0))
-        right.pack_propagate(False)
-        watch = card(right)
-        watch.pack(fill="x")
+        # Kacheln 2 und 3: rechte Spalte, mit waagerechtem Trenner
+        self._right = tk.PanedWindow(self._outer, orient="vertical", bg=bg, bd=0, sashwidth=8,
+                                     sashrelief="flat", opaqueresize=True)
+        self._panes.append(self._right)
+        self._outer.add(self._right, stretch="never", minsize=int(240 * sc))
+
+        watch = card(self._right)
         top = ctk.CTkFrame(watch, fg_color="transparent")
         top.pack(fill="x", padx=16, pady=(14, 0))
         self.watch_title = label(top, i18n.t("ui.main.watch"), 14, True)
@@ -305,8 +315,9 @@ class MainWindow(_Base):
         self.status_txt.pack(side="left", padx=(6, 0))
         self.folders_lbl = label(watch, "", 12, muted=True, justify="left", anchor="w", wraplength=260)
         self.folders_lbl.pack(fill="x", padx=16, pady=(0, 14))
-        recent = card(right)
-        recent.pack(fill="both", expand=True, pady=(16, 0))
+        self._right.add(watch, stretch="never", minsize=int(100 * sc))
+
+        recent = card(self._right)
         head = ctk.CTkFrame(recent, fg_color="transparent")
         head.pack(fill="x", padx=16, pady=(14, 6))
         self.recent_title = label(head, i18n.t("ui.main.recent"), 14, True)
@@ -318,6 +329,58 @@ class MainWindow(_Base):
         self.recent_clear_btn.pack(side="right")
         self.recent_box = ctk.CTkFrame(recent, fg_color="transparent")
         self.recent_box.pack(fill="both", expand=True, padx=16, pady=(0, 10))
+        self._right.add(recent, stretch="always", minsize=int(100 * sc))
+
+        # Trenner: Position beim Ziehen merken, Startgroessen nach dem Aufbau setzen
+        for pane in self._panes:
+            pane.bind("<ButtonRelease-1>", self._save_layout)
+        self.after(60, self._apply_layout)
+
+    # ---- Kachelgroessen
+    def _scale(self) -> float:
+        """Bildschirm-Skalierung (HiDPI); Trenner rechnen in Bildschirmpixeln."""
+        try:
+            sc = float(ctk.ScalingTracker.get_widget_scaling(self))
+        except Exception:  # noqa: BLE001
+            sc = 1.0
+        return sc if sc > 0 else 1.0
+
+    def _apply_layout(self, tries: int = 0) -> None:
+        """Startgroessen der Kacheln aus den Einstellungen setzen (0 = automatisch)."""
+        s = self.app.settings
+        try:
+            w = self._outer.winfo_width()
+            h = self._right.winfo_height()
+        except Exception:  # noqa: BLE001
+            return
+        if w <= 1 and tries < 20:  # Fenster noch nicht vermessen -> kurz warten
+            self.after(60, lambda: self._apply_layout(tries + 1))
+            return
+        sc = self._scale()
+        if w > 1:
+            left = int(s.layout_left_w * sc) if s.layout_left_w else (w - int(300 * sc))
+            left = max(int(260 * sc), min(left, w - int(240 * sc)))
+            try:
+                self._outer.sash_place(0, left, 0)
+            except Exception:  # noqa: BLE001
+                pass
+        if h > 1:
+            top = int(s.layout_right_top_h * sc) if s.layout_right_top_h else int(190 * sc)
+            top = max(int(100 * sc), min(top, h - int(110 * sc)))
+            try:
+                self._right.sash_place(0, 0, top)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _save_layout(self, _event=None) -> None:
+        """Aktuelle Kachelgroessen merken, nachdem ein Trenner gezogen wurde (logische px)."""
+        sc = self._scale()
+        try:
+            self.app.settings.layout_left_w = int(self._outer.sash_coord(0)[0] / sc)
+            self.app.settings.layout_right_top_h = int(self._right.sash_coord(0)[1] / sc)
+        except Exception:  # noqa: BLE001
+            return
+        self.app.save_layout()
 
     # ---- Aktionen
     def pick_files(self) -> None:

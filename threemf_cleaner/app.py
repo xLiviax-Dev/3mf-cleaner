@@ -211,6 +211,10 @@ class App:
         except OSError as e:
             messagebox.showerror(APP_NAME, i18n.t("app.err.settings_save", err=e))
 
+    def save_layout(self) -> None:
+        """Kachelgroessen nach dem Ziehen eines Trenners merken."""
+        self._save_settings()
+
     def apply_settings(self, s: config.Settings, autostart_on: bool, menu_on: Optional[bool] = None) -> None:
         self.settings = s
         i18n.set_language(s.language)
